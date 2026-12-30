@@ -5,20 +5,15 @@ import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
-import java.util.Optional;
-
-import org.modelmapper.internal.bytebuddy.asm.Advice.Return;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import com.gymflow.GymFlow.dto.MemberResponse;
 import com.gymflow.GymFlow.dto.PlanChangeResponse;
 import com.gymflow.GymFlow.dto.SubscriptionRequest;
 import com.gymflow.GymFlow.dto.SubscriptionResponse;
 import com.gymflow.GymFlow.entity.Member;
 import com.gymflow.GymFlow.entity.MemberSubscription;
 import com.gymflow.GymFlow.entity.MembershipPlan;
-import com.gymflow.GymFlow.enums.MemberStatus;
 import com.gymflow.GymFlow.enums.SubscriptionStatus;
 import com.gymflow.GymFlow.exception.AlreadySubscribedException;
 import com.gymflow.GymFlow.exception.InactiveMembershipPlanException;
@@ -28,8 +23,7 @@ import com.gymflow.GymFlow.exception.SubscriptionNotFoundException;
 import com.gymflow.GymFlow.repository.MemberRepository;
 import com.gymflow.GymFlow.repository.MemberSubscriptionRepository;
 import com.gymflow.GymFlow.repository.MembershipPlanRepository;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.java.Log;
+import lombok.RequiredArgsConstructor;  
 
 @Service
 @RequiredArgsConstructor
@@ -65,6 +59,9 @@ public class MemberSubscriptionServiceImp implements MemberSubscriptionService {
 				() -> new MembershipPlanNotFoundException("Plan not found with plan id :" + request.getPlanId()));
 		if (Boolean.FALSE.equals(plan.getActive())) {
 			throw new IllegalArgumentException("This membership plan is inactive");
+		}
+		if(subscriptionRepository.findByMember_IdAndStatus(request.getMemberId(),SubscriptionStatus.Active).isPresent()) {
+			throw new IllegalArgumentException("Member already has an active subscription");
 		}
 
 		LocalDate startDate = request.getStartDate() != null ? request.getStartDate() : LocalDate.now();
@@ -387,5 +384,4 @@ public class MemberSubscriptionServiceImp implements MemberSubscriptionService {
 				newPlan.getPlanName(), newPlanPrice, priceDifference, proratedAmount, amountToPay, memberCredit,
 				"Plan changed price calculated successfully");
 	}
-
 }

@@ -10,6 +10,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.gymflow.GymFlow.dto.AttendanceCorrectionRequest;
 import com.gymflow.GymFlow.dto.AttendanceRequest;
 import com.gymflow.GymFlow.dto.AttendanceResponse;
 import com.gymflow.GymFlow.dto.MonthlyAttendanceResponse;
@@ -173,6 +174,27 @@ public class AttendanceServiceImpl implements AttendanceService{
 	            totalDaysInMonth,
 	            Math.round(attendancePercentage * 100.0) / 100.0
 	    );
+	}
+
+	public AttendanceResponse correctAttendance(Long attendanceId ,AttendanceCorrectionRequest request ){
+		Attendance attendance = attendanceRepository.findById(attendanceId).
+				orElseThrow(()-> new IllegalArgumentException("Attendance not found with id : "+attendanceId));
+		 if (request.getCheckInTime() == null) {
+		        throw new IllegalArgumentException(
+		                "Check-in time is required");
+		    }
+
+		    if (request.getCheckOutTime() != null &&
+		            !request.getCheckOutTime().isAfter(request.getCheckInTime())) {
+
+		        throw new IllegalArgumentException(
+		                "Check-out time must be after check-in time");
+		    }
+		    attendance.setCheckInTime(request.getCheckInTime());
+		    attendance.setCheckOutTime(request.getCheckOutTime());
+		    
+		    Attendance updated = attendanceRepository.save(attendance);
+		    return maptoResponse(updated);
 	}
 }
 

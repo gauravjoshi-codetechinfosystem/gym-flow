@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.gymflow.GymFlow.dto.AttendanceCorrectionRequest;
 import com.gymflow.GymFlow.dto.AttendanceRequest;
 import com.gymflow.GymFlow.dto.AttendanceResponse;
 import com.gymflow.GymFlow.dto.MonthlyAttendanceResponse;
@@ -80,5 +81,10 @@ public class AttendanceController {
 			@RequestParam int year ){
 		
 		return ResponseEntity.ok(attendanceService.getMonthyAttendanceSummary(memberId, month, year));
+	}
+	
+	@PutMapping("/correct/{attendanceId}")
+	public ResponseEntity<AttendanceResponse> getCorrectionAttendance(@PathVariable Long attendanceId,@RequestBody	AttendanceCorrectionRequest request){
+		return ResponseEntity.ok(attendanceService.correctAttendance(attendanceId, request));
 	}
 }

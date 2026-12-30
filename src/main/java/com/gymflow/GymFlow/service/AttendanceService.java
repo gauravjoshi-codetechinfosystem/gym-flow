@@ -3,6 +3,7 @@ package com.gymflow.GymFlow.service;
 import java.time.LocalDate;
 import java.util.List;
 
+import com.gymflow.GymFlow.dto.AttendanceCorrectionRequest;
 import com.gymflow.GymFlow.dto.AttendanceRequest;
 import com.gymflow.GymFlow.dto.AttendanceResponse;
 import com.gymflow.GymFlow.dto.MonthlyAttendanceResponse;
@@ -20,5 +21,6 @@ public interface AttendanceService {
 	long getTotalAttendanceDays(Long memberId);
 	List<AttendanceResponse> getMontlyAttendance(Long memberId, int month , int year);
 	MonthlyAttendanceResponse getMonthyAttendanceSummary(Long memberId, int month , int year);
+	AttendanceResponse correctAttendance(Long attendanceId, AttendanceCorrectionRequest request);
 }
 
