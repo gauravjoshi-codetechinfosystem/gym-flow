@@ -41,7 +41,7 @@ public class MemberSubscriptionController {
 		SubscriptionResponse response = service.createSubscription(request);
 		return ResponseEntity.status(HttpStatus.CREATED).body(response);
 	}
-	
+		
 	@GetMapping
 	public ResponseEntity<List<SubscriptionResponse>> getAllSubscription(){
 		List<SubscriptionResponse> response = service.getAllSubscription();

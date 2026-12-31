@@ -2,7 +2,8 @@ package com.gymflow.GymFlow.service;
 
 import java.util.List;
 
-import org.springframework.beans.factory.annotation.Autowired;
+import java.util.stream.Collectors;
+
 import org.springframework.stereotype.Service;
 
 import com.gymflow.GymFlow.dto.ExerciseRequest;
@@ -12,31 +13,15 @@ import com.gymflow.GymFlow.enums.MuscleGroup;
 import com.gymflow.GymFlow.enums.DifficultyLevel;
 import com.gymflow.GymFlow.repository.ExerciseRepository;
 
+import lombok.RequiredArgsConstructor;
+
 @Service
+@RequiredArgsConstructor
 public class ExerciseServiceImpl implements ExerciseService {
 
-	@Autowired
-    private ExerciseRepository exerciseRepository;
-    
-    private ExerciseResponse mapToResponse(Exercise exercise) {
+    private final ExerciseRepository exerciseRepository;
 
-        ExerciseResponse response = new ExerciseResponse();
-
-        response.setId(exercise.getId());
-        response.setName(exercise.getName());
-        response.setDescription(exercise.getDescription());
-        response.setMuscleGroup(exercise.getMuscleGroup());
-        response.setDifficultyLevel(exercise.getDifficultyLevel());
-        response.setEquipment(exercise.getEquipment());
-        response.setActive(exercise.getActive());
-
-        return response;
-    }
-    
     public ExerciseResponse createExercise(ExerciseRequest request) {
-        if (exerciseRepository.existsByNameIgnoreCase(request.getName())) {
-            throw new IllegalArgumentException("Exercise already exists");
-        }
 
         Exercise exercise = new Exercise();
         exercise.setName(request.getName());
@@ -44,69 +29,58 @@ public class ExerciseServiceImpl implements ExerciseService {
         exercise.setMuscleGroup(request.getMuscleGroup());
         exercise.setDifficultyLevel(request.getDifficultyLevel());
         exercise.setEquipment(request.getEquipment());
+        exercise.setActive(request.isActive());
 
-        exercise.setActive(request.getActive() != null
-                ? request.getActive() : true);
-        
         Exercise savedExercise = exerciseRepository.save(exercise);
+
         return mapToResponse(savedExercise);
     }
-    
+
     public List<ExerciseResponse> getAllExercises() {
 
         return exerciseRepository.findAll()
                 .stream()
                 .map(this::mapToResponse)
-                .toList();
+                .collect(Collectors.toList());
     }
-    
-    
+
     public ExerciseResponse getExerciseById(Long id) {
 
         Exercise exercise = exerciseRepository.findById(id)
-                .orElseThrow(() ->
-                        new IllegalArgumentException("Exercise not found"));
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Exercise not found with id: " + id));
 
         return mapToResponse(exercise);
     }
-    
-    public ExerciseResponse updateExercise(Long id, ExerciseRequest request) {
+
+    public ExerciseResponse updateExercise(
+            Long id, ExerciseRequest request) {
 
         Exercise exercise = exerciseRepository.findById(id)
-                .orElseThrow(() ->
-                        new RuntimeException("Exercise not found"));
-
-        if (!exercise.getName().equalsIgnoreCase(request.getName())
-                && exerciseRepository.existsByNameIgnoreCase(request.getName())) {
-            throw new RuntimeException("Exercise already exists");
-        }
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Exercise not found with id: " + id));
 
         exercise.setName(request.getName());
         exercise.setDescription(request.getDescription());
         exercise.setMuscleGroup(request.getMuscleGroup());
         exercise.setDifficultyLevel(request.getDifficultyLevel());
         exercise.setEquipment(request.getEquipment());
-
-        if (request.getActive() != null) {
-            exercise.setActive(request.getActive());
-        }
+        exercise.setActive(request.isActive());
 
         Exercise updatedExercise = exerciseRepository.save(exercise);
 
         return mapToResponse(updatedExercise);
     }
-    
-    
+
     public void deleteExercise(Long id) {
 
         Exercise exercise = exerciseRepository.findById(id)
-                .orElseThrow(() ->
-                        new RuntimeException("Exercise not found"));
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Exercise not found with id: " + id));
 
         exerciseRepository.delete(exercise);
     }
-    
-    
+
     public ExerciseResponse deactivateExercise(Long id) {
 
         Exercise exercise = exerciseRepository.findById(id)
@@ -126,24 +100,29 @@ public class ExerciseServiceImpl implements ExerciseService {
         return exerciseRepository.findByMuscleGroup(muscleGroup)
                 .stream()
                 .map(this::mapToResponse)
-                .toList();
+                .collect(Collectors.toList());
     }
-    
-    
-    public List<ExerciseResponse> getExercisesByDifficultyLevel(
+
+    public List<ExerciseResponse> getExercisesByDifficulty(
             DifficultyLevel difficultyLevel) {
 
         return exerciseRepository.findByDifficultyLevel(difficultyLevel)
                 .stream()
                 .map(this::mapToResponse)
-                .toList();
+                .collect(Collectors.toList());
     }
-    
-    public List<ExerciseResponse> getActiveExercises() {
+    private ExerciseResponse mapToResponse(Exercise exercise) {
 
-        return exerciseRepository.findByActiveTrue()
-                .stream()
-                .map(this::mapToResponse)
-                .toList();
+        ExerciseResponse response = new ExerciseResponse();
+
+        response.setId(exercise.getId());
+        response.setName(exercise.getName());
+        response.setDescription(exercise.getDescription());
+        response.setMuscleGroup(exercise.getMuscleGroup());
+        response.setDifficultyLevel(exercise.getDifficultyLevel());
+        response.setEquipment(exercise.getEquipment());
+        response.setActive(exercise.isActive());
+
+        return response;
     }
 }

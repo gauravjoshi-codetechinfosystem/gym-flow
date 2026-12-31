@@ -16,7 +16,11 @@ public class Exercise {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @Column(nullable = false, unique = true)
     private String name;
+
+    @Column(length = 1000)
     private String description;
 
     @Enumerated(EnumType.STRING)
@@ -27,5 +31,5 @@ public class Exercise {
 
     private String equipment;
 
-    private Boolean active = true;
+    private boolean active = true;
 }

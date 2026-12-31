@@ -3,14 +3,14 @@ package com.gymflow.GymFlow.enums;
 public enum MuscleGroup {
     CHEST,
     BACK,
-    SHOULDERS,
     BICEPS,
     TRICEPS,
-    FOREARMS,
-    ABDOMEN,
+    SHOULDERS,
     QUADRICEPS,
     HAMSTRINGS,
     GLUTES,
     CALVES,
+    ABDOMEN,
+    FOREARMS,
     FULL_BODY
 }

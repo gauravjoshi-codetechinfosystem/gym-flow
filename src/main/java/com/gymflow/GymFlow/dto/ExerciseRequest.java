@@ -15,5 +15,5 @@ public class ExerciseRequest {
     private MuscleGroup muscleGroup;
     private DifficultyLevel difficultyLevel;
     private String equipment;
-    private Boolean active;
+    private boolean active;
 }
